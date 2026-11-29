@@ -154,10 +154,21 @@ test('reduced-motion lightbox reflows and scrolls internally at enlarged text an
       await expect(viewer.locator('[data-lightbox-caption]')).toHaveText(disclosure);
     }
   }
+  // After reflow, use real keyboard traversal to bring the controls into view.
   await page.setViewportSize({ width: 390, height: 320 });
-  await nextControl(page).focus();
+  await page.evaluate(async () => { await document.fonts.ready; });
+  await expect(closeControl(page)).toBeFocused();
+  const previous = viewer.getByRole('button', { name: 'Previous image' });
+  await page.keyboard.press('Tab');
+  await expect(previous).toBeFocused();
+  await expect(previous).toBeInViewport();
+  await page.keyboard.press('Tab');
+  await expect(nextControl(page)).toBeFocused();
   await expect(nextControl(page)).toBeInViewport();
   await expect(closeControl(page)).toBeInViewport();
+  await expect.poll(() => viewer.evaluate(node => node.scrollTop)).toBeGreaterThan(0);
+  await page.keyboard.press('Enter');
+  await expect(viewer.locator('[data-counter]')).toHaveText('02 / 10');
 });
 
 test('modified activation preserves the native destination and other routes do not enhance photographs', async ({ page }) => {

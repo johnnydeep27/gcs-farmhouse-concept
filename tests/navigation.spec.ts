@@ -71,10 +71,52 @@ test('the floating utility appears below the threshold and returns to the top', 
   await expect(float).toHaveCSS('width', '48px');
   await expect(float).toHaveCSS('height', '48px');
   await expect(page.getByRole('link', { name: 'Back to top' })).toHaveCount(1);
-  const samples = await traceScroll(page, () => float.click());
+  // Calibrate whether this browser produces intermediate positions for a native smooth scroll.
+  const calibration = await page.evaluate(async () => {
+    const start = scrollY;
+    const frames: number[] = [];
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+    await new Promise<void>((resolve) => {
+      const deadline = performance.now() + 1000;
+      function sample(now: number) {
+        frames.push(scrollY);
+        if (scrollY === 0 || now >= deadline) resolve();
+        else requestAnimationFrame(sample);
+      }
+      requestAnimationFrame(sample);
+    });
+    const endedAt = scrollY;
+    window.scrollTo({ top: start, behavior: 'instant' });
+    return { start, endedAt, intermediate: frames.some((y) => y > 0 && y < start) };
+  });
+  expect(calibration.start).toBeGreaterThan(0);
+  expect(calibration.endedAt).toBe(0);
+  await expect(float).toBeVisible();
+  await page.evaluate(() => {
+    document.addEventListener('click', (event) => {
+      if (!(event.target instanceof Element) || !event.target.closest('.top-link--floating')) return;
+      const root = document.documentElement;
+      root.dataset.testTopMotion = getComputedStyle(root).scrollBehavior;
+      root.dataset.testTopStart = String(scrollY);
+      root.dataset.testTopPointer = String(event.isTrusted && event.detail > 0);
+      const deadline = performance.now() + 1000;
+      function sample(now: number) {
+        const y = scrollY;
+        if (y > 0 && y < Number(root.dataset.testTopStart)) root.dataset.testTopIntermediate = '';
+        if (y > 0 && now < deadline) requestAnimationFrame(sample);
+      }
+      requestAnimationFrame(sample);
+    });
+  });
+  await float.click();
   await expect(page).toHaveURL(/#page-top$/);
+  await expect(page.locator('html')).toHaveAttribute('data-test-top-pointer', 'true');
+  await expect(page.locator('html')).toHaveAttribute('data-test-top-motion', 'smooth');
+  expect(Number(await page.locator('html').getAttribute('data-test-top-start'))).toBeGreaterThan(0);
   await expect.poll(() => page.evaluate(() => scrollY)).toBe(0);
-  await expect.poll(async () => new Set(await samples()).size).toBeGreaterThan(2);
+  if (calibration.intermediate) {
+    await expect(page.locator('html')).toHaveAttribute('data-test-top-intermediate', '');
+  }
   await expect(float).toBeHidden();
   await expect(page.locator('#page-top')).toBeFocused();
 });
