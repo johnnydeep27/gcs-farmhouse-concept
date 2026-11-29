@@ -56,7 +56,28 @@ jobs:
       - run: npx --no-install playwright install --with-deps chromium firefox webkit
       - run: npm run test:preview
       - name: Audit the concept without an indexing score gate
-        run: npm run audit:lh -- --collect.numberOfRuns=1
+        id: lighthouse
+        run: |
+          node - "$RUNNER_TEMP/pages-lighthouse.json" <<'NODE'
+          const { writeFileSync } = require('node:fs');
+          const config = require('./lighthouserc.cjs');
+          for (const [, options] of Object.values(config.ci.assert.assertions)) {
+            options.aggregationMethod = 'median';
+          }
+          writeFileSync(process.argv[2], JSON.stringify(config));
+          NODE
+          npm run audit:lh -- --config="$RUNNER_TEMP/pages-lighthouse.json"
+      - name: Retain Lighthouse diagnostics
+        if: ${{ !cancelled() && (steps.lighthouse.outcome == 'success' || steps.lighthouse.outcome == 'failure') }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: pages-lighthouse-diagnostics
+          path: |
+            .lighthouseci/lhr-*.json
+            .lighthouseci/assertion-results.json
+          include-hidden-files: true
+          if-no-files-found: error
+          retention-days: 3
       - uses: actions/upload-pages-artifact@56afc609e74202658d3ffba0e8f6dda462b719fa # v3.0.1
         with:
           path: dist
