@@ -1,10 +1,35 @@
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test, type Locator, type Page } from '@playwright/test';
 
 const dialog = (page: Page) => page.getByRole('dialog', { name: 'Gallery lightbox' });
 const galleryPhotos = (page: Page) => page.locator('.gallery-sequence a.photo-frame');
 const closeControl = (page: Page) => dialog(page).getByRole('button', { name: 'Close lightbox' });
 const nextControl = (page: Page) => dialog(page).getByRole('button', { name: 'Next image' });
 const disclosure = 'Illustrative imagery — not actual property photography.';
+
+async function focusCoverage(control: Locator) {
+  return control.evaluate(node => {
+    const viewer = node.closest('dialog')!;
+    const shell = viewer.getBoundingClientRect();
+    const header = viewer.querySelector('.lightbox-heading')!;
+    const button = node.getBoundingClientRect();
+    const style = getComputedStyle(node);
+    const outline = parseFloat(style.outlineWidth) + parseFloat(style.outlineOffset);
+    const top = (header.contains(node) ? shell.top : header.getBoundingClientRect().bottom) + outline;
+    const bottom = shell.top + viewer.clientHeight - outline;
+    const available = Math.max(0, bottom - top);
+    const visible = Math.max(0, Math.min(bottom, button.bottom) - Math.max(top, button.top));
+    return { top, bottom, buttonTop: button.top, buttonBottom: button.bottom, visible, required: Math.min(button.height, available) };
+  });
+}
+
+async function expectUnobscuredFocus(control: Locator) {
+  await expect(control).toBeFocused();
+  await expect(control).toHaveCSS('outline-width', '3px');
+  await expect.poll(async () => {
+    const { visible, required } = await focusCoverage(control);
+    return required > 0 && visible >= required - 1;
+  }).toBe(true);
+}
 
 test('all ten published gallery links open their own artwork in document order', async ({ page }) => {
   test.setTimeout(70000);
@@ -140,7 +165,8 @@ test('a selected failure has a stable retry state and the photograph itself does
 test('reduced-motion lightbox reflows and scrolls internally at enlarged text and compact landscape sizes', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto('./gallery/');
-  await galleryPhotos(page).first().click();
+  const opener = galleryPhotos(page).first();
+  await opener.click();
   const viewer = dialog(page);
   for (const width of [320, 390, 768, 1280, 1440]) {
     await page.setViewportSize({ width, height: width === 768 ? 320 : 780 });
@@ -154,10 +180,79 @@ test('reduced-motion lightbox reflows and scrolls internally at enlarged text an
       await expect(viewer.locator('[data-lightbox-caption]')).toHaveText(disclosure);
     }
   }
+  // Keep the modal open through reflow and use only keyboard input to traverse it.
   await page.setViewportSize({ width: 390, height: 320 });
-  await nextControl(page).focus();
-  await expect(nextControl(page)).toBeInViewport();
+  await page.evaluate(async () => {
+    await document.fonts.ready;
+    await new Promise<void>(resolve => requestAnimationFrame(() => requestAnimationFrame(() => resolve())));
+  });
+  const background = await page.evaluate(() => scrollY);
+  await expectUnobscuredFocus(closeControl(page));
+  const previous = viewer.getByRole('button', { name: 'Previous image' });
+  const next = nextControl(page);
+  await page.keyboard.press('Tab');
+  await expectUnobscuredFocus(previous);
+  expect(await page.evaluate(() => scrollY)).toBe(background);
+  await page.keyboard.press('Tab');
+  await expectUnobscuredFocus(next);
   await expect(closeControl(page)).toBeInViewport();
+  await expect.poll(() => viewer.evaluate(node => node.scrollTop)).toBeGreaterThan(0);
+  await page.keyboard.press('Enter');
+  await expect(viewer.locator('[data-counter]')).toHaveText('02 / 10');
+  await page.keyboard.press('Shift+Tab');
+  await expectUnobscuredFocus(previous);
+  await page.keyboard.press('Shift+Tab');
+  await expectUnobscuredFocus(closeControl(page));
+  expect(await page.evaluate(() => scrollY)).toBe(background);
+  await page.keyboard.press('Escape');
+  await expect(viewer).toBeHidden();
+  await expect(opener).toBeFocused();
+});
+
+test('normal-motion lightbox reveals programmatic focus below and above the sticky header only when needed', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await page.setViewportSize({ width: 390, height: 320 });
+  await page.goto('./gallery/');
+  await page.evaluate(() => { document.documentElement.style.fontSize = '200%'; });
+  await page.route('**/_astro/*.webp', async (route) => {
+    if (route.request().resourceType() === 'image') await route.abort();
+    else await route.continue();
+  });
+  const opener = galleryPhotos(page).first();
+  await opener.scrollIntoViewIfNeeded();
+  const origin = await page.evaluate(() => scrollY);
+  await opener.click();
+  const viewer = dialog(page);
+  await expect(viewer.getByRole('button', { name: 'Retry image' })).toBeVisible();
+  await expect(closeControl(page)).toBeFocused();
+  const before = await page.evaluate(() => scrollY);
+  const next = nextControl(page);
+  const previous = viewer.getByRole('button', { name: 'Previous image' });
+  const retry = viewer.getByRole('button', { name: 'Retry image' });
+  await page.keyboard.press('Tab'); // Establish keyboard focus indication for the programmatic focus checks.
+  await closeControl(page).evaluate(node => node.focus({ preventScroll: true }));
+  await viewer.evaluate(node => { node.scrollTop = 0; });
+  const startBounds = await focusCoverage(next);
+  expect(startBounds.buttonTop).toBeGreaterThan(startBounds.bottom);
+  await next.evaluate(node => node.focus({ preventScroll: true }));
+  await expectUnobscuredFocus(next);
+  const reached = await viewer.evaluate(node => node.scrollTop);
+  await previous.evaluate(node => node.focus({ preventScroll: true }));
+  await expectUnobscuredFocus(previous);
+  await viewer.evaluate(() => new Promise<void>(resolve => requestAnimationFrame(() => requestAnimationFrame(() => resolve()))));
+  expect(await viewer.evaluate(node => node.scrollTop)).toBe(reached);
+
+  await viewer.evaluate(node => { node.scrollTop = node.scrollHeight; });
+  const upperBounds = await focusCoverage(retry);
+  expect(upperBounds.buttonTop).toBeLessThan(upperBounds.top);
+  await retry.evaluate(node => node.focus({ preventScroll: true }));
+  await expectUnobscuredFocus(retry);
+  expect(await viewer.evaluate(node => node.scrollTop)).toBeLessThan(await viewer.evaluate(node => node.scrollHeight - node.clientHeight));
+  expect(await page.evaluate(() => scrollY)).toBe(before);
+  await page.keyboard.press('Escape');
+  await expect(viewer).toBeHidden();
+  await expect(opener).toBeFocused();
+  expect(await page.evaluate(() => scrollY)).toBe(origin);
 });
 
 test('modified activation preserves the native destination and other routes do not enhance photographs', async ({ page }) => {

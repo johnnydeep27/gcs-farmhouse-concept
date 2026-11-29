@@ -6,6 +6,7 @@ export function enableGalleryLightbox() {
   const links = Array.from(gallery.querySelectorAll<HTMLAnchorElement>('a.photo-frame[data-lightbox-title]'));
   if (!links.length) return;
 
+  const heading = dialog.querySelector<HTMLElement>('.lightbox-heading')!;
   const close = dialog.querySelector<HTMLButtonElement>('[data-close]')!;
   const previous = dialog.querySelector<HTMLButtonElement>('[data-step="previous"]')!;
   const next = dialog.querySelector<HTMLButtonElement>('[data-step="next"]')!;
@@ -32,6 +33,38 @@ export function enableGalleryLightbox() {
     if (window.scrollX !== position.x || window.scrollY !== position.y) {
       window.scrollTo({ left: position.x, top: position.y, behavior: 'instant' });
     }
+  }
+
+  let focusFrame = 0;
+
+  function keepFocusVisible() {
+    if (!dialog!.open) return;
+    cancelAnimationFrame(focusFrame);
+    const control = document.activeElement;
+    if (!(control instanceof HTMLButtonElement) || !dialog!.contains(control) || heading.contains(control)) return;
+
+    function fit() {
+      if (!dialog!.open || document.activeElement !== control) return;
+      const button = control!.getBoundingClientRect();
+      const focusStyle = getComputedStyle(control!);
+      const outline = (parseFloat(focusStyle.outlineWidth) || 0) + (parseFloat(focusStyle.outlineOffset) || 0);
+      const top = heading.getBoundingClientRect().bottom + outline;
+      const bottom = dialog!.getBoundingClientRect().top + dialog!.clientHeight - outline;
+      if (bottom <= top) return;
+
+      // Use the nearest position that exposes the whole control, or the most it can show.
+      const bottomAligned = bottom - button.height;
+      const targetTop = Math.min(Math.max(button.top, Math.min(top, bottomAligned)), Math.max(top, bottomAligned));
+      if (Math.abs(button.top - targetTop) > 0.5) {
+        dialog!.scrollTo({ top: dialog!.scrollTop + button.top - targetTop, behavior: 'instant' });
+      }
+    }
+
+    // Native focus scrolling can settle after focusin and viewport reflow.
+    focusFrame = requestAnimationFrame(() => {
+      fit();
+      focusFrame = requestAnimationFrame(fit);
+    });
   }
 
   function show(index: number, retryImage = false) {
@@ -103,6 +136,9 @@ export function enableGalleryLightbox() {
     show(current, true);
   });
 
+  dialog.addEventListener('focusin', keepFocusVisible);
+  window.addEventListener('resize', keepFocusVisible);
+
   dialog.addEventListener('keydown', (event) => {
     if (event.altKey || event.metaKey || event.ctrlKey || event.shiftKey && event.key !== 'Tab') return;
     if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
@@ -113,7 +149,7 @@ export function enableGalleryLightbox() {
       const edge = event.shiftKey ? close : next;
       if (document.activeElement === edge) {
         event.preventDefault();
-        (event.shiftKey ? next : close).focus();
+        (event.shiftKey ? next : close).focus({ preventScroll: true });
       }
     }
   });
