@@ -1,0 +1,76 @@
+name: Release farmhouse concept to GitHub Pages
+
+on:
+  workflow_dispatch:
+    inputs:
+      authorize_concept_publication:
+        description: Authorize publication of the reviewed independent concept and its derivatives
+        type: boolean
+        required: true
+        default: false
+      reviewed_sha:
+        description: Full commit SHA of the reviewed main revision
+        type: string
+        required: true
+      manifest_sha256:
+        description: SHA-256 of the owner-approved release-manifest.json
+        type: string
+        required: true
+
+permissions: {}
+
+concurrency:
+  group: farmhouse-pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    if: >-
+      github.repository == 'johnnydeep27/gcs-farmhouse-concept' &&
+      github.ref == 'refs/heads/main' &&
+      github.sha == inputs.reviewed_sha &&
+      inputs.authorize_concept_publication &&
+      vars.CONCEPT_PUBLICATION == 'approved'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+    env:
+      RELEASE_MODE: concept
+      SITE_BASE: /gcs-farmhouse-concept/
+      MANIFEST_SHA256: ${{ inputs.manifest_sha256 }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: .node-version
+          package-manager-cache: false
+      - name: Validate and assemble reviewed Pages artifact
+        run: |
+          python3 -B scripts/check_release.py --manifest release-manifest.json --artifact release-candidate --digest "$MANIFEST_SHA256"
+          cp -a release-candidate dist
+      - run: npm ci
+      - run: npm run audit:deps
+      - run: npx --no-install playwright install --with-deps chromium firefox webkit
+      - run: npm run test:preview
+      - name: Audit the concept without an indexing score gate
+        run: npm run audit:lh -- --collect.numberOfRuns=1
+      - uses: actions/upload-pages-artifact@56afc609e74202658d3ffba0e8f6dda462b719fa # v3.0.1
+        with:
+          path: dist
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.publish.outputs.page_url }}
+    steps:
+      - id: publish
+        uses: actions/deploy-pages@d6db90164ac5ed86f2b6aed7e0febac5b3c0c03e # v4.0.5

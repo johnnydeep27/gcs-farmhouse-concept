@@ -1,0 +1,10 @@
+node_modules/
+dist/
+.astro/
+.review/
+.lighthouseci/
+playwright-report/
+test-results/
+.env*
+/release-candidate/
+/release-manifest.json

@@ -1,0 +1,56 @@
+:root[data-anchor-smooth] { scroll-behavior: smooth; }
+
+@media (prefers-reduced-motion: reduce) {
+  :root[data-anchor-smooth] { scroll-behavior: auto; }
+}
+
+main :target { scroll-margin-block-start: 1rem; }
+
+.top-utility {
+  display: flex;
+  justify-content: end;
+  margin-block-start: 1.1rem;
+}
+
+.top-link {
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  background: var(--olive);
+  color: var(--white);
+  border: 1px solid var(--sage);
+}
+
+.top-link:hover { background: var(--forest); }
+
+.top-link[aria-hidden="true"] {
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.top-link--floating {
+  --top-inset: 16px;
+  position: fixed;
+  inset-inline-end: max(var(--top-inset), env(safe-area-inset-right));
+  inset-block-end: max(var(--top-inset), env(safe-area-inset-bottom));
+  z-index: 2;
+}
+
+.footer .top-link--floating:focus-visible { outline-color: var(--terracotta); }
+
+@media (min-width: 48rem) {
+  .top-link--floating { --top-inset: 26px; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .top-link { transition: background-color var(--motion-standard) var(--motion-ease); }
+  .top-link--floating[aria-hidden="false"]:not(:focus-visible) {
+    animation: utility-in var(--motion-standard) var(--motion-ease);
+  }
+  @keyframes utility-in {
+    from { opacity: .65; transform: translateY(var(--motion-small)); }
+    to { opacity: 1; transform: none; }
+  }
+}

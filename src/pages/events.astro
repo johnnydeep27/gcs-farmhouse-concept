@@ -1,0 +1,54 @@
+---
+import Base from '../layouts/Base.astro';
+import Photo from '../components/Photo.astro';
+import { sitePath } from '../data/routes';
+---
+<Base route="events">
+  <header class="shell about-intro">
+    <h1>Time for a gathering</h1>
+    <p class="hero-lead">Start with what your group needs to do. Getting ready for a wedding, sharing a celebration meal and meeting with colleagues each call for different arrangements.</p>
+    <nav class="section-links" aria-label="Gathering types">
+      <a href="#wedding-preparation">Wedding preparation</a>
+      <a href="#private-celebrations">Private celebrations</a>
+      <a href="#group-gatherings">Corporate and group gatherings</a>
+    </nav>
+  </header>
+  <section class="shell section planning-pair" id="wedding-preparation">
+    <h2 data-reveal="fade">Wedding preparation</h2>
+    <div>
+      <p>Work backwards from departure time. Decide who needs a quiet place to get ready and when the photographer, hair and makeup team, or drivers would arrive.</p>
+      <ul class="planning-list">
+        <li>Confirm the approved group size, private preparation space and access arrangements.</li>
+        <li>Ask how suppliers bring in equipment, where vehicles can wait and what changes in wet weather.</li>
+      </ul>
+    </div>
+  </section>
+  <section class="event-feature" id="private-celebrations">
+    <div class="shell editorial-split">
+      <Photo id="A19" reveal linked widths={[320, 480, 720, 900]} sizes="(min-width: 54rem) 37vw, calc(100vw - 2rem)" />
+      <div>
+        <h2>Private celebrations</h2>
+        <p>The illustrated garden table frames one possible meal. Before deciding on an outdoor setup, consider shade, a route from arrival to the table and a plan for moving indoors if it rains.</p>
+        <ul class="planning-list">
+          <li>Ask which indoor and outdoor arrangements are permitted for your group size.</li>
+          <li>Confirm the rain plan and what you would need to coordinate with suppliers.</li>
+        </ul>
+        <a class="text-action" href={sitePath('gallery', 'celebrations')}>View the celebration illustration</a>
+      </div>
+    </div>
+  </section>
+  <section class="shell section planning-pair" id="group-gatherings">
+    <h2 data-reveal="rise">Corporate and group gatherings</h2>
+    <div>
+      <p>Outline the session first. A discussion around one table, small-group work and a shared meal have different space and equipment needs.</p>
+      <ul class="planning-list">
+        <li>Ask the operator about group size, seating, equipment, and step-free routes between activity areas.</li>
+        <li>Confirm arrival times, drop-off, parking and an indoor alternative before sharing an itinerary.</li>
+      </ul>
+      <div class="actions">
+        <a class="action" href={sitePath('inquiries')}>Try a sample inquiry</a>
+        <a class="text-action" href={sitePath('faq', 'celebrations')}>Read celebration questions</a>
+      </div>
+    </div>
+  </section>
+</Base>

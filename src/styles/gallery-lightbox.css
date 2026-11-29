@@ -1,0 +1,142 @@
+:root[data-gallery-modal] {
+  overflow: hidden;
+  overflow-anchor: none;
+}
+
+:root[data-gallery-modal] body { max-inline-size: var(--gallery-page-width); }
+
+:root[data-gallery-modal] .top-link--floating {
+  visibility: hidden;
+  pointer-events: none;
+}
+
+:root[data-gallery-modal] .gallery-sequence [data-entered] { animation: none; }
+
+.gallery-lightbox {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  height: 100dvh;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  border: 0;
+  padding: 0 max(clamp(1rem, 4vw, 3rem), env(safe-area-inset-right))
+    max(1rem, env(safe-area-inset-bottom)) max(clamp(1rem, 4vw, 3rem), env(safe-area-inset-left));
+  overflow: auto;
+  overscroll-behavior: contain;
+  color: var(--white);
+  background: var(--forest);
+}
+
+.gallery-lightbox::backdrop { background: var(--forest); }
+.lightbox-heading, .lightbox-stage, .lightbox-footer { width: min(100%, 80rem); margin-inline: auto; }
+
+.lightbox-heading {
+  position: sticky;
+  z-index: 1;
+  top: 0;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: .9rem;
+  padding-block: max(.9rem, env(safe-area-inset-top)) .9rem;
+  background: var(--forest);
+}
+
+.lightbox-heading h2 { font-size: clamp(1.5rem, 1.14rem + 1.6vw, 2.6rem); }
+.lightbox-chapter { color: var(--sage); font-size: .82rem; margin: 0 0 .25rem; }
+
+.lightbox-stage {
+  position: relative;
+  touch-action: pan-y pinch-zoom;
+  height: max(9rem, calc(100vh - 11rem));
+  height: max(9rem, calc(100dvh - 11rem));
+}
+
+.lightbox-image { position: absolute; inset: 0; }
+.lightbox-image img { display: block; width: 100%; height: 100%; object-fit: contain; }
+.lightbox-stage:not([data-state="ready"]) .lightbox-image { visibility: hidden; }
+
+.lightbox-loading, .lightbox-error {
+  display: none;
+  position: relative;
+  margin: 0 auto;
+  color: var(--sage);
+  text-align: center;
+}
+
+.lightbox-error button {
+  min-height: 44px;
+  margin-top: .6rem;
+  border: 1px solid var(--sage);
+  padding-inline: .75rem;
+  background: transparent;
+  color: var(--white);
+}
+
+.lightbox-stage[data-state="loading"] .lightbox-loading,
+.lightbox-stage[data-state="error"] .lightbox-error { display: block; align-self: center; }
+.lightbox-stage[data-state="loading"], .lightbox-stage[data-state="error"] { display: grid; }
+
+.lightbox-footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: .55rem 1.25rem;
+  padding-block: .85rem .2rem;
+}
+
+.lightbox-controls { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem; }
+.lightbox-counter { font-variant-numeric: tabular-nums; }
+.lightbox-counter, .lightbox-caption { color: var(--sage); font-size: .88rem; }
+.lightbox-caption { margin: 0; }
+
+.lightbox-control {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  padding: 0;
+  border: 1px solid var(--sage);
+  border-radius: 50%;
+  background: var(--forest);
+  color: var(--white);
+  cursor: pointer;
+}
+
+.lightbox-control:hover, .lightbox-control:active { background: var(--olive); }
+.lightbox-control[aria-disabled="true"] { color: var(--sage); cursor: default; background: var(--forest); }
+.gallery-lightbox button { scroll-margin-block-start: 7rem; }
+.gallery-lightbox :focus-visible { outline: 3px solid var(--white); outline-offset: 3px; }
+
+.lightbox-status {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  overflow: hidden;
+  margin: 0;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .gallery-lightbox[open] { animation: lightbox-fade var(--motion-standard) var(--motion-ease); }
+  .lightbox-stage[data-state="ready"] img { animation: lightbox-fade var(--motion-fast) var(--motion-ease); }
+  .lightbox-control { transition: background-color var(--motion-fast) var(--motion-ease); }
+  @keyframes lightbox-fade {
+    from { opacity: .86; }
+    to { opacity: 1; }
+  }
+}
+
+@media (max-width: 48rem) {
+  .lightbox-heading h2 { min-block-size: 2lh; }
+  .lightbox-stage {
+    height: max(9rem, calc(100vh - 13rem));
+    height: max(9rem, calc(100dvh - 13rem));
+  }
+}

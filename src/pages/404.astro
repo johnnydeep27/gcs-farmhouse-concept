@@ -1,0 +1,16 @@
+---
+import Base from '../layouts/Base.astro';
+import { sitePath } from '../data/routes';
+---
+<Base route="missing">
+  <section class="shell about-intro missing">
+    <h1>Page not found</h1>
+    <p class="hero-lead">Return to the farmhouse concept or explore the illustrated stay.</p>
+    <div class="actions">
+      <a class="action" href={sitePath('home')} tabindex="0">Back to the farmhouse</a>
+      <a class="text-action" href={sitePath('stay')} tabindex="0">Explore stays</a>
+      <a class="text-action" href={sitePath('events')}>Celebrations</a>
+      <a class="text-action" href={sitePath('visit')}>Plan your visit</a>
+    </div>
+  </section>
+</Base>

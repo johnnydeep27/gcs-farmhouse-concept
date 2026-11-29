@@ -1,0 +1,32 @@
+[
+  {
+    "id": "geography",
+    "text": "Munting Ilog is a barangay in Silang, Cavite, Philippines.",
+    "state": "publicly-sourced",
+    "source": "https://cavite.gov.ph/wp-content/uploads/2026/04/CEP_2024.pdf",
+    "label": "Province of Cavite ecological profile",
+    "context": "Regional context only",
+    "retrievedOn": "2026-11-29",
+    "registerId": "C01",
+    "publication": "concept",
+    "renderedOn": [
+      "Home",
+      "Plan Your Visit",
+      "About This Concept"
+    ]
+  },
+  {
+    "id": "historical",
+    "text": "A travel account updated in 2023 described a French-inspired house and shared group spaces in Munting Ilog.",
+    "state": "historical",
+    "source": "https://www.taraletsanywhere.com/gcs-farmhouse/",
+    "label": "Tara Lets Anywhere, 28 May 2023",
+    "context": "Historical visitor report",
+    "retrievedOn": "2026-11-29",
+    "registerId": "C02",
+    "publication": "concept",
+    "renderedOn": [
+      "About This Concept"
+    ]
+  }
+]

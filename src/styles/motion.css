@@ -1,0 +1,60 @@
+:root {
+  --motion-fast: 160ms;
+  --motion-standard: 220ms;
+  --motion-content: 520ms;
+  --motion-editorial: 680ms;
+  --motion-ease: ease-out;
+  --motion-entrance: cubic-bezier(.2, .62, .28, 1);
+  --motion-small: 8px;
+  --motion-distance: 12px;
+  --motion-stagger: 75ms;
+}
+
+@keyframes editorial-entrance {
+  from { opacity: .84; transform: translateY(var(--entrance-distance, 0)); }
+  to { opacity: 1; transform: none; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  [data-entered] {
+    animation: editorial-entrance var(--motion-content) var(--motion-entrance)
+      var(--entrance-delay, 0ms) backwards;
+  }
+
+  [data-reveal="rise"] { --entrance-distance: var(--motion-small); }
+  [data-reveal="image"] { --entrance-distance: var(--motion-distance); }
+  [data-reveal="image"][data-entered] { animation-duration: var(--motion-editorial); }
+  [data-entered]:focus-within { animation: none; }
+
+  .action, .menu summary, .inquiry-actions button {
+    transition: background-color var(--motion-standard) var(--motion-ease),
+      border-color var(--motion-standard) var(--motion-ease),
+      color var(--motion-fast) var(--motion-ease);
+  }
+
+  .text-action, .section-links a, .wide-nav a, .menu nav a, .footer nav a, .questions summary {
+    transition: color var(--motion-fast) var(--motion-ease),
+      text-underline-offset var(--motion-fast) var(--motion-ease);
+  }
+
+  .text-action:hover, .section-links a:hover, .wide-nav a:hover, .menu nav a:hover, .footer nav a:hover {
+    text-underline-offset: .3em;
+  }
+
+  .menu-icon i { transition: transform var(--motion-fast) var(--motion-ease); }
+  .questions details[open] summary { color: var(--olive); }
+  .inquiry textarea { transition: background-color var(--motion-standard) var(--motion-ease); }
+  .inquiry .action:hover { background-color: var(--linen); }
+  [data-inquiry][data-feedback="ready"] textarea { background-color: var(--linen); }
+}
+
+@media (min-width: 54rem) and (prefers-reduced-motion: no-preference) {
+  .gallery-interiors > [data-reveal]:nth-child(2) { --entrance-delay: var(--motion-stagger); }
+  .gallery-interiors > [data-reveal]:nth-child(3) { --entrance-delay: calc(2 * var(--motion-stagger)); }
+}
+
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  a.photo-frame { overflow: clip; }
+  a.photo-frame img { transition: transform var(--motion-editorial) var(--motion-entrance); }
+  a.photo-frame:hover img { transform: scale(1.035); }
+}

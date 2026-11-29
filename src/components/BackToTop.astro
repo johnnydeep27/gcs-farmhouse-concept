@@ -1,0 +1,16 @@
+<div class="shell top-utility" data-top-utility>
+  {['inline', 'floating'].map((mode) => (
+    <a class:list={['top-link', `top-link--${mode}`]} href="#page-top" aria-label="Back to top"
+      aria-hidden={mode === 'floating' ? 'true' : undefined} inert={mode === 'floating' ? true : undefined}>
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+        stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+        <path d="M12 20V5m-6 6 6-6 6 6" />
+      </svg>
+    </a>
+  ))}
+</div>
+
+<script>
+  import { enableBackToTop } from '../scripts/navigation';
+  enableBackToTop();
+</script>

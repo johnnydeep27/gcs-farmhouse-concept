@@ -1,0 +1,68 @@
+---
+import Base from '../layouts/Base.astro';
+import Photo from '../components/Photo.astro';
+import GalleryLightbox from '../components/GalleryLightbox.astro';
+import { sitePath } from '../data/routes';
+const categories = [
+  ['architecture', 'Architecture'],
+  ['interiors', 'Interiors'],
+  ['gardens', 'Gardens and leisure'],
+  ['celebrations', 'Celebrations'],
+  ['materials', 'Materials and details'],
+] as const;
+---
+<Base route="gallery">
+  <header class="shell about-intro">
+    <h1>Gallery</h1>
+    <p class="hero-lead">Follow the fictional farmhouse from the gravel approach to its shared rooms, garden path and table under the trees. Select any illustration to open a larger version.</p>
+    <nav class="section-links" aria-label="Gallery categories">
+      {categories.map(([id, label]) => <a href={'#' + id}>{label}</a>)}
+    </nav>
+  </header>
+  <div class="shell gallery-sequence">
+    <section id="architecture" class="gallery-chapter">
+      <h2>Architecture</h2>
+      <p>From the gravel approach to the open stone arch.</p>
+      <div class="gallery-pair">
+        <Photo id="A01-L" lightboxTitle="Farmhouse arrival" priority linked widths={[320, 560, 800, 1120, 1448]} sizes="(min-width: 54rem) 55vw, calc(100vw - 2rem)" />
+        <Photo id="A03" lightboxTitle="Open stone threshold" linked widths={[320, 480, 720, 1000]} sizes="(min-width: 54rem) 29vw, calc(100vw - 2rem)" />
+      </div>
+    </section>
+    <section id="interiors" class="gallery-chapter">
+      <h2>Interiors</h2>
+      <p>A shared table, garden-facing seating and a bedroom vignette.</p>
+      <div class="gallery-interiors">
+        <Photo id="A07" lightboxTitle="The shared dining table" linked reveal widths={[320, 480, 720, 1120]} sizes="(min-width: 54rem) 25vw, calc(100vw - 2rem)" />
+        <Photo id="A08" lightboxTitle="Garden-facing sitting room" linked reveal widths={[320, 480, 720, 1200]} sizes="(min-width: 54rem) 44vw, calc(100vw - 2rem)" />
+        <Photo id="A09" lightboxTitle="Bedroom vignette" linked reveal widths={[320, 480, 720, 1120]} sizes="(min-width: 54rem) 25vw, calc(100vw - 2rem)" />
+      </div>
+      <a class="text-action" href={sitePath('stay')}>Explore the stay concept</a>
+    </section>
+    <section id="gardens" class="gallery-chapter">
+      <h2>Gardens and leisure</h2>
+      <p>A shaded gravel path and a quiet stretch of water.</p>
+      <div class="gallery-pair garden-pair">
+        <Photo id="A16" lightboxTitle="The garden path" linked reveal widths={[480, 720, 1080, 1440, 1672]} sizes="(min-width: 54rem) 57vw, calc(100vw - 2rem)" />
+        <Photo id="A13" lightboxTitle="Poolside in the garden" linked widths={[320, 480, 720, 1100]} sizes="(min-width: 54rem) 31vw, calc(100vw - 2rem)" />
+      </div>
+    </section>
+    <section id="celebrations" class="gallery-chapter gallery-celebration">
+      <div>
+        <h2>Celebrations</h2>
+        <p>A laid table framed by planting and the walls of the imagined house.</p>
+        <a class="text-action" href={sitePath('events', 'private-celebrations')}>Read celebration planning considerations</a>
+      </div>
+      <Photo id="A19" lightboxTitle="A table for a celebration" linked widths={[320, 480, 720, 1080]} sizes="(min-width: 54rem) 42vw, calc(100vw - 2rem)" />
+    </section>
+    <section id="materials" class="gallery-chapter">
+      <h2>Materials and details</h2>
+      <p>A brass latch on rough timber and the study that sets the material palette.</p>
+      <div class="gallery-pair material-pair">
+        <Photo id="A04" lightboxTitle="The brass latch" linked widths={[280, 480, 720, 1000]} sizes="(min-width: 54rem) 28vw, calc(100vw - 2rem)" />
+        <Photo id="A29" lightboxTitle="The material study" linked reveal widths={[360, 600, 900, 1120]} sizes="(min-width: 54rem) 47vw, calc(100vw - 2rem)" />
+      </div>
+      <a class="text-action" href={sitePath('about', 'imagery')}>How the illustrations were made</a>
+    </section>
+  </div>
+  <GalleryLightbox />
+</Base>

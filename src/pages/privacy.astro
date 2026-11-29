@@ -1,0 +1,25 @@
+---
+import Base from '../layouts/Base.astro';
+import { portfolio, sitePath } from '../data/routes';
+---
+<Base route="privacy">
+  <header class="shell about-intro">
+    <h1>Privacy</h1>
+    <p class="hero-lead">John Curbi built this independent portfolio demonstration. The site has no customer information fields, booking service or payment service.</p>
+  </header>
+  <div class="shell privacy-copy">
+    <section>
+      <h2>Sample inquiry</h2>
+      <p>The three predefined choices and resulting summary stay in the current page. The site does not send them over the network or save them to cookies or browser storage. Copy summary asks your browser to write the text to your device clipboard. If access fails, the site selects the text for manual copying.</p>
+    </section>
+    <section>
+      <h2>Page requests and external links</h2>
+      <p>The site embeds no analytics, tracking scripts or third-party services. The proposed host is GitHub Pages. GitHub states that it logs and stores visitors’ IP addresses for security purposes. See the <a href="https://docs.github.com/en/pages/getting-started-with-github-pages/what-is-github-pages#data-collection">GitHub Pages data collection notice</a> and the <a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement">GitHub Privacy Statement</a>.</p>
+      <p>Public sources and the developer portfolio open separate websites when selected. Those sites handle requests under their own policies.</p>
+    </section>
+    <section>
+      <h2>Attribution</h2>
+      <p>Visit <a href={portfolio}>John Curbi’s developer portfolio</a> or read <a href={sitePath('about')}>About This Concept</a> for the project’s scope and sources.</p>
+    </section>
+  </div>
+</Base>

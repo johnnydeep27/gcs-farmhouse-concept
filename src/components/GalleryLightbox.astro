@@ -1,0 +1,44 @@
+---
+import '../styles/gallery-lightbox.css';
+
+const controls = [
+  { name: 'Previous image', action: 'previous', path: 'm15 5-7 7 7 7' },
+  { name: 'Next image', action: 'next', path: 'm9 5 7 7-7 7' },
+];
+---
+<dialog class="gallery-lightbox" aria-label="Gallery lightbox" data-gallery-lightbox>
+  <header class="lightbox-heading">
+    <div>
+      <p class="lightbox-chapter" data-lightbox-chapter></p>
+      <h2 data-lightbox-title></h2>
+    </div>
+    <button type="button" class="lightbox-control" data-close aria-label="Close lightbox" autofocus>
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg>
+    </button>
+  </header>
+  <div class="lightbox-stage" data-stage data-state="loading">
+    <div class="lightbox-image" data-image-slot></div>
+    <p class="lightbox-loading">Loading illustration…</p>
+    <div class="lightbox-error">
+      <p>This illustration could not load.</p>
+      <button type="button" data-retry>Retry image</button>
+    </div>
+  </div>
+  <div class="lightbox-footer">
+    <div class="lightbox-controls" role="group" aria-label="Image navigation">
+      {controls.map(({ name, action, path }) => (
+        <button type="button" class="lightbox-control" data-step={action} aria-label={name}>
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d={path}/></svg>
+        </button>
+      ))}
+      <span class="lightbox-counter" data-counter aria-hidden="true"></span>
+    </div>
+    <p class="lightbox-caption" data-lightbox-caption></p>
+  </div>
+  <p class="lightbox-status" role="status" data-lightbox-status></p>
+</dialog>
+
+<script>
+  import { enableGalleryLightbox } from '../scripts/gallery-lightbox';
+  enableGalleryLightbox();
+</script>

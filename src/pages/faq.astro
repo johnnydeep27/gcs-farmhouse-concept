@@ -1,0 +1,53 @@
+---
+import Base from '../layouts/Base.astro';
+import { sitePath } from '../data/routes';
+---
+<Base route="faq">
+  <header class="shell about-intro">
+    <h1>Practical questions</h1>
+    <p class="hero-lead">Use these answers to see what the concept covers and what to confirm before making plans.</p>
+  </header>
+  <div class="shell faq-topics">
+    <section id="concept" class="planning-pair questions">
+      <h2>About the concept</h2>
+      <div>
+        <details><summary>Who made this website?</summary><p>John Curbi created the site as an independent portfolio demonstration. <a href={sitePath('about', 'independence')}>Read the concept disclosure</a>.</p></details>
+        <details><summary>Can I reserve through this site?</summary><p>This concept does not take reservations or check availability. For a real stay or event, confirm availability with an authorized operator.</p></details>
+      </div>
+    </section>
+    <section id="stay" class="planning-pair questions">
+      <h2>Group stays</h2>
+      <div>
+        <details><summary>How many guests can stay?</summary><p>Guest capacity and sleeping arrangements are unverified. Ask the operator about the approved group size and room arrangements.</p></details>
+        <details><summary>Can our group cook or use the pool?</summary><p>Current amenity access, supervision requirements and operating policies are unverified. Ask which shared spaces your group could use and under what conditions. <a href={sitePath('stay')}>Explore the stay concept</a>.</p></details>
+      </div>
+    </section>
+    <section id="celebrations" class="planning-pair questions">
+      <h2>Celebrations</h2>
+      <div>
+        <details><summary>What space is available for wedding preparation?</summary><p>Current room layouts and supplier access are unverified. Ask what private preparation space is approved and where suppliers can unload.</p></details>
+        <details><summary>What if it rains during an outdoor gathering?</summary><p>Ask the operator which indoor arrangements are available and how a switch would be coordinated. <a href={sitePath('events')}>Explore gathering considerations</a>.</p></details>
+      </div>
+    </section>
+    <section id="travel" class="planning-pair questions">
+      <h2>Travel planning</h2>
+      <div>
+        <details><summary>Where is the area referenced by the concept?</summary><p><a href={sitePath('visit')}>Plan your visit</a> links to the provincial geographic source for Munting Ilog in Silang, Cavite. Ask the operator for a current meeting point.</p></details>
+        <details><summary>Is there parking or a step-free route?</summary><p>Parking, drop-off and step-free access are unverified. Ask about your vehicles and the routes between arrival, shared spaces and restrooms.</p></details>
+      </div>
+    </section>
+    <section id="photography" class="planning-pair questions">
+      <h2>Illustrative photography</h2>
+      <div>
+        <details><summary>What do the images show?</summary><p>The images show a fictional farmhouse and its imagined spaces. <a href={sitePath('about', 'imagery')}>Read how the illustrations were made</a>.</p></details>
+      </div>
+    </section>
+    <section id="inquiries" class="planning-pair questions">
+      <h2>Sample inquiries</h2>
+      <div>
+        <details><summary>Where does my summary go?</summary><p>The <a href={sitePath('inquiries')}>sample inquiry</a> creates text on the page. If you choose Copy summary, the browser can place it on your device’s clipboard. The site sends no message to the operator.</p></details>
+        <details><summary>Can I try it with JavaScript disabled?</summary><p>The inquiry page shows a readable example when JavaScript is disabled. See <a href={sitePath('privacy')}>Privacy</a> for how the demonstration handles selections.</p></details>
+      </div>
+    </section>
+  </div>
+</Base>

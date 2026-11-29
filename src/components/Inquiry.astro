@@ -1,0 +1,80 @@
+<section id="inquiry" class="inquiry">
+  <div class="shell inquiry-inner">
+    <div>
+      <h2>Plan a sample inquiry</h2>
+      <p>Choose an occasion, a group type and a planning interest to make a sample checklist. Your selections stay on this page.</p>
+      <p class="inquiry-note">This is a demonstration. It cannot send a message, check availability or reserve a stay.</p>
+    </div>
+    <div class="inquiry-content">
+      <div data-inquiry hidden>
+        <div class="fields">
+          <label>Occasion<select id="occasion"><option>Family gathering</option><option>Celebration</option><option>Team gathering</option></select></label>
+          <label>Group type<select id="group"><option>Extended family</option><option>Friends</option><option>Colleagues</option></select></label>
+          <label>Planning interest<select id="interest"><option>Shared spaces</option><option>Outdoor setup</option><option>Arrival and access</option></select></label>
+        </div>
+        <button type="button" class="action" data-make>Generate planning summary</button>
+        <label class="output-label" for="sample-output">Sample summary</label>
+        <textarea id="sample-output" rows="4" readonly placeholder="Choose your options, then generate a planning summary."></textarea>
+        <div class="inquiry-actions">
+          <button type="button" data-copy disabled>Copy summary</button>
+          <button type="button" data-reset>Reset</button>
+        </div>
+        <p data-status role="status"></p>
+      </div>
+      <div data-example>
+        <h3>Example summary</h3>
+        <p>Family gathering for an extended family. Planning interest · Shared spaces. Questions to confirm · Sleeping arrangements, dining setup and access needs. This is a demonstration.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+  const demo = document.querySelector<HTMLElement>('[data-inquiry]');
+  if (demo) {
+    const fields = Array.from(demo.querySelectorAll('select'));
+    const output = demo.querySelector('textarea')!;
+    const status = demo.querySelector<HTMLElement>('[data-status]')!;
+    const copy = demo.querySelector<HTMLButtonElement>('[data-copy]')!;
+    const topics = new Map([
+      ['Shared spaces', 'Sleeping arrangements, dining setup and access needs.'],
+      ['Outdoor setup', 'A rain plan, setup and suitable outdoor areas.'],
+      ['Arrival and access', 'Arrival arrangements, parking and step-free access.'],
+    ]);
+
+    const announce = (message: string, feedback: 'ready' | 'copied' | 'selected' | 'reset') => {
+      demo.dataset.feedback = feedback;
+      status.textContent = message;
+    };
+
+    demo.querySelector('[data-make]')!.addEventListener('click', () => {
+      const [occasion, group, interest] = fields.map((field) => field.value);
+      output.value = occasion + ' · ' + group + '\nPlanning interest · ' + interest
+        + '\nQuestions to confirm · ' + topics.get(interest) + '\nThis is a demonstration.';
+      copy.disabled = false;
+      announce('Sample summary ready.', 'ready');
+    });
+
+    copy.addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText(output.value);
+        announce('Sample summary copied.', 'copied');
+      } catch {
+        output.focus();
+        output.select();
+        announce('The summary is selected. Use your device’s copy command.', 'selected');
+      }
+    });
+
+    demo.querySelector('[data-reset]')!.addEventListener('click', () => {
+      fields.forEach((field) => { field.selectedIndex = 0; });
+      output.value = '';
+      copy.disabled = true;
+      announce('Sample inquiry reset.', 'reset');
+      fields[0].focus();
+    });
+
+    demo.hidden = false;
+    document.querySelector<HTMLElement>('[data-example]')!.hidden = true;
+  }
+</script>

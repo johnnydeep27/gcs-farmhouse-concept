@@ -1,0 +1,76 @@
+---
+import '../styles/site.css';
+import '../styles/motion.css';
+import '../styles/navigation.css';
+import BackToTop from '../components/BackToTop.astro';
+import displayFont from '../assets/fonts/fraunces-latin.woff2?url';
+import textFont from '../assets/fonts/manrope-latin.woff2?url';
+import { routes, type Route, navigation, footerNavigation, sitePath, siteAsset, shortDisclosure, portfolio } from '../data/routes';
+const { route } = Astro.props as { route: Route };
+const page = routes[route];
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{page.title}</title>
+    <meta name="description" content={page.description} />
+    <meta name="robots" content="noindex, follow" />
+    <link rel="preload" href={displayFont} as="font" type="font/woff2" crossorigin="anonymous" />
+    <link rel="preload" href={textFont} as="font" type="font/woff2" crossorigin="anonymous" />
+    <link rel="icon" href={siteAsset('favicon.ico')} sizes="any" />
+    <link rel="icon" href={siteAsset('favicon.svg')} type="image/svg+xml" />
+    <meta name="theme-color" content="#f5f1e8" />
+  </head>
+  <body>
+    <a class="skip" href="#main" tabindex="0">Skip to content</a>
+    <div class="notice"><a id="page-top" data-disclosure href={sitePath('about', 'independence')} tabindex="0">{shortDisclosure}</a></div>
+    <header class="masthead">
+      <div class="shell masthead-inner">
+        <a class="wordmark" href={sitePath('home')} aria-current={route === 'home' ? 'page' : undefined} tabindex="0">GC’s Farmhouse</a>
+        <nav class="wide-nav" aria-label="Primary">
+          {navigation.map((item) => <a href={sitePath(item.route)} aria-current={route === item.route ? 'page' : undefined} tabindex="0">{item.label}</a>)}
+        </nav>
+        <details class="menu">
+          <summary tabindex="0"><span class="menu-icon" aria-hidden="true"><i></i><i></i><i></i></span><span>Menu</span></summary>
+          <nav aria-label="Primary">
+            {navigation.map((item) => <a href={sitePath(item.route)} aria-current={route === item.route ? 'page' : undefined} tabindex="0">{item.label}</a>)}
+          </nav>
+        </details>
+      </div>
+    </header>
+    <main id="main" tabindex="-1"><slot /></main>
+    <footer class="footer">
+      <div class="shell footer-inner">
+        <div>
+          <a class="wordmark" href={sitePath('home')} tabindex="0">GC’s Farmhouse</a>
+          <p class="footer-disclosure"><a href={sitePath('about', 'independence')} tabindex="0">{shortDisclosure}</a></p>
+          <p class="footer-credit">Portfolio concept by John Curbi.</p>
+        </div>
+        {footerNavigation.map((group) => (
+          <nav class="footer-group" aria-label={group.label}>
+            <p>{group.label}</p>
+            {group.links.map((item) => <a href={sitePath(item.route)} aria-current={route === item.route ? 'page' : undefined}>{item.label}</a>)}
+            {group.label === 'Supporting' && <a href={portfolio}>Developer portfolio</a>}
+          </nav>
+        ))}
+      </div>
+      <BackToTop />
+    </footer>
+    <script>
+      import { enableAnchorScroll } from '../scripts/navigation';
+      import { enableEditorialReveals } from '../scripts/reveal';
+
+      const menu = document.querySelector<HTMLDetailsElement>('.menu');
+      menu?.addEventListener('keydown', (event) => {
+        if (event.key === 'Escape' && menu.open) {
+          menu.open = false;
+          menu.querySelector('summary')?.focus();
+        }
+      });
+      enableAnchorScroll();
+      enableEditorialReveals();
+    </script>
+  </body>
+</html>

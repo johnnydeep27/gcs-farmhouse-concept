@@ -1,0 +1,40 @@
+---
+import Base from '../layouts/Base.astro';
+import Photo from '../components/Photo.astro';
+import { sitePath } from '../data/routes';
+---
+<Base route="farmhouse">
+  <header class="shell about-intro">
+    <h1>The farmhouse concept</h1>
+    <p class="hero-lead">A fictional house drawn from French countryside architecture, where the path from the dining table to the garden runs through an open arch.</p>
+  </header>
+  <section class="architectural-feature">
+    <div class="shell editorial-split">
+      <Photo id="A03" linked priority widths={[320, 480, 720, 900]} sizes="(min-width: 54rem) 45vw, (min-width: 38rem) 560px, calc(100vw - 2rem)" />
+      <div>
+        <h2 data-reveal="fade">From path to threshold</h2>
+        <p>The arch, deep doorway and timber shutters recall French country houses. Open doors align the view from the dining table with the path outside. In this imagined house, the threshold makes the garden part of everyday life.</p>
+        <p>These illustrations show architectural ideas. Room positions and access routes are fictional.</p>
+      </div>
+    </div>
+  </section>
+  <section class="shell section editorial-split editorial-reverse">
+    <div>
+      <h2 data-reveal="rise">Rooms for shared time</h2>
+      <p>The sitting room takes its character from linen seating, timber and the shade cast by the garden-facing opening. Outside, the path bends past a bench into denser planting, with just enough room in the composition for a pause.</p>
+      <a class="text-action" href={sitePath('stay')}>Explore the stay concept</a>
+    </div>
+    <Photo id="A08" reveal linked sizes="(min-width: 54rem) 51vw, calc(100vw - 2rem)" />
+  </section>
+  <section class="shell editorial-split editorial-detail section">
+    <Photo id="A29" reveal linked widths={[320, 480, 720]} sizes="(min-width: 54rem) 33vw, calc(100vw - 2rem)" />
+    <div>
+      <h2>Materials at arm’s reach</h2>
+      <p>Pale stone, weathered timber, woven linen and aged brass make up the Contemporary Heritage palette. The material study suggests things people touch on the way into a room, from a latch to the edge of a table.</p>
+      <div class="actions">
+        <a class="text-action" href={sitePath('gallery', 'materials')}>See materials in the gallery</a>
+        <a class="text-action" href={sitePath('about')}>About this concept</a>
+      </div>
+    </div>
+  </section>
+</Base>

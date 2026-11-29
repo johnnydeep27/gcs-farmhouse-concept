@@ -1,0 +1,35 @@
+---
+import { rendition, type AssetId } from '../data/images';
+interface Props {
+  id: AssetId;
+  desktop?: AssetId;
+  sizes: string;
+  widths?: number[];
+  desktopWidths?: number[];
+  priority?: boolean;
+  linked?: boolean;
+  lightboxTitle?: string;
+  reveal?: boolean;
+  class?: string;
+}
+const { id, desktop, sizes, widths = [320, 480, 720, 960], desktopWidths = [640, 900, 1200, 1448], priority, linked, reveal, lightboxTitle, class: className } = Astro.props;
+const small = await rendition(id, widths, priority);
+const large = desktop ? await rendition(desktop, desktopWidths, priority) : undefined;
+const Target = linked ? 'a' : 'div';
+---
+<figure class:list={['photo', className]} data-asset={id} data-desktop={desktop} data-reveal={reveal && !priority ? 'image' : undefined}>
+  <Target href={linked ? small.webp.url : undefined} class="photo-frame" data-lightbox-title={linked ? lightboxTitle : undefined}>
+    <picture>
+      {large && <>
+        {large.avif && <source media="(min-width: 54rem)" type="image/avif" srcset={large.avif.srcset} {sizes} width={large.width} height={large.height} />}
+        <source media="(min-width: 54rem)" type="image/webp" srcset={large.webp.srcset} {sizes} width={large.width} height={large.height} />
+        <source media="(min-width: 54rem)" type="image/jpeg" srcset={large.jpeg.srcset} {sizes} width={large.width} height={large.height} />
+      </>}
+      {small.avif && <source type="image/avif" srcset={small.avif.srcset} {sizes} width={small.width} height={small.height} />}
+      <source type="image/webp" srcset={small.webp.srcset} {sizes} width={small.width} height={small.height} />
+      <img src={small.jpeg.medium} srcset={small.jpeg.srcset} {sizes} width={small.width} height={small.height} alt={small.alt}
+        loading={priority ? 'eager' : 'lazy'} fetchpriority={priority ? 'high' : undefined} decoding={priority ? undefined : 'async'} />
+    </picture>
+  </Target>
+  <figcaption>{small.caption}</figcaption>
+</figure>

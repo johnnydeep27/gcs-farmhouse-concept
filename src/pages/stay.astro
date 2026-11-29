@@ -1,0 +1,46 @@
+---
+import Base from '../layouts/Base.astro';
+import Photo from '../components/Photo.astro';
+import { sitePath } from '../data/routes';
+---
+<Base route="stay">
+  <section class="shell hero stay-hero">
+    <div class="hero-copy">
+      <h1>Staying as a group</h1>
+      <p class="hero-lead">A stay concept centered on a shared table, a sitting room and time outside.</p>
+      <a class="action" href="#shared-spaces" tabindex="0">Explore the spaces</a>
+    </div>
+    <Photo id="A07" desktop="A07-L" priority class="hero-photo" sizes="(min-width: 84rem) 727px, (min-width: 54rem) 53vw, calc(100vw - 2rem)" />
+  </section>
+  <section id="shared-spaces" class="shell section farmhouse stay-rooms">
+    <div class="farmhouse-copy">
+      <h2 data-reveal="fade">Shared spaces</h2>
+      <p>A timber dining table brings the group together in the illustrated house. The adjoining sitting-room scene gives people a place to read, chat or look out into the garden.</p>
+      <Photo id="A08" reveal linked class="living" sizes="(min-width: 54rem) 45vw, (min-width: 42rem) 51vw, calc(100vw - 2rem)" />
+    </div>
+    <div>
+      <Photo id="A09" linked sizes="(min-width: 54rem) 30vw, (min-width: 42rem) 34vw, calc(100vw - 2rem)" />
+      <h3>A bedroom vignette</h3>
+      <p>Timber shutters, simple linen and a bedside lamp suggest the interior palette. The image represents a design idea.</p>
+    </div>
+  </section>
+  <section class="section outdoor">
+    <div class="shell outdoor-inner">
+      <Photo id="A13" reveal linked sizes="(min-width: 54rem) 55vw, calc(100vw - 2rem)" />
+      <div>
+        <h2>Time outside</h2>
+        <p>Stone paving and shade frame the illustrative pool. For a real stay, ask the operator about pool operation, supervision and accessible routes.</p>
+        <a class="text-action" href={sitePath('visit')} tabindex="0">Plan your visit</a>
+      </div>
+    </div>
+  </section>
+  <section class="shell section stay-planning">
+    <h2>Questions for a group organizer</h2>
+    <ul class="planning-list">
+      <li>Confirm sleeping arrangements and the approved group size.</li>
+      <li>Ask about cooking, dining and shared-space access.</li>
+      <li>Check step-free access, arrival arrangements and outdoor plans.</li>
+    </ul>
+    <a class="action" href={sitePath('inquiries')} tabindex="0">Plan a sample inquiry</a>
+  </section>
+</Base>

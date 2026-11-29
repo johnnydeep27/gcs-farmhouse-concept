@@ -1,0 +1,40 @@
+---
+import { getEntry } from 'astro:content';
+import Base from '../layouts/Base.astro';
+import { sitePath } from '../data/routes';
+const geography = await getEntry('claims', 'geography');
+if (!geography) throw new Error('Missing regional source record.');
+---
+<Base route="visit">
+  <header class="shell about-intro">
+    <h1>Plan your visit</h1>
+    <p class="hero-lead">Use the regional reference to orient yourself, then confirm the meeting point, arrival arrangements and access needs directly with an authorized operator.</p>
+  </header>
+  <section class="regional-band">
+    <div class="shell planning-pair">
+      <h2>Silang, Cavite</h2>
+      <div>
+        <p>{geography.data.text} The provincial profile establishes the barangay’s location. The property reference comes from a historical visitor account.</p>
+        <div class="actions">
+          <a class="text-action" href={geography.data.source}>{geography.data.label} (PDF)</a>
+          <a class="text-action" href={sitePath('about', 'research')}>Read the historical context</a>
+        </div>
+      </div>
+    </div>
+  </section>
+  <section class="shell section visit-checklist">
+    <h2>What to confirm before leaving</h2>
+    <dl>
+      <dt>Meeting point and onward travel</dt>
+      <dd>Ask for the current arrival point and an operator contact for the day. If your group will use a hired driver or public transport, arrange the last leg and the return trip before sharing plans.</dd>
+      <dt>Drop-off and parking</dt>
+      <dd>Ask where passengers can get out safely, whether there is parking for your vehicles and whether the drop-off route changes in wet weather.</dd>
+      <dt>Step-free routes and restrooms</dt>
+      <dd>Describe your group’s access needs to the operator. Ask about surface changes, steps, resting points and access to the spaces and restrooms your group would use.</dd>
+    </dl>
+    <div class="actions">
+      <a class="action" href={sitePath('inquiries')}>Try a sample inquiry</a>
+      <a class="text-action" href={sitePath('faq', 'travel')}>Read travel questions</a>
+    </div>
+  </section>
+</Base>

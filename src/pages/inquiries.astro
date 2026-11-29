@@ -1,0 +1,24 @@
+---
+import Base from '../layouts/Base.astro';
+import Inquiry from '../components/Inquiry.astro';
+import { sitePath } from '../data/routes';
+---
+<Base route="inquiries">
+  <header class="shell about-intro">
+    <h1>Sample inquiry</h1>
+    <p class="hero-lead">Make a short checklist of questions for an authorized operator. The summary is for you to read or copy and stays in your browser.</p>
+  </header>
+  <Inquiry />
+  <section class="shell section planning-pair">
+    <h2>Where to look next</h2>
+    <div>
+      <p>Use the planning pages to decide which questions matter for your group.</p>
+      <nav class="section-links" aria-label="Related planning pages">
+        <a href={sitePath('events')}>Celebrations</a>
+        <a href={sitePath('visit')}>Plan your visit</a>
+        <a href={sitePath('faq', 'inquiries')}>Practical questions</a>
+        <a href={sitePath('privacy')}>Privacy</a>
+      </nav>
+    </div>
+  </section>
+</Base>

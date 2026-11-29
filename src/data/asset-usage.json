@@ -1,0 +1,62 @@
+{
+  "A01": [
+    "Home · hero mobile and tablet",
+    "A cream-plastered farmhouse with an arched timber doorway, flowering vines and a gravel approach.",
+    "4:5 portrait, center around 54% 53%; preserve entry and tree canopy"
+  ],
+  "A01-L": [
+    "Home · hero desktop; Gallery · architecture",
+    "A cream-plastered farmhouse with an arched timber doorway, flowering vines and a gravel approach.",
+    "3:2 landscape companion; center around 51% 54%, preserving the stone approach"
+  ],
+  "A03": [
+    "Home · farmhouse feature; Farmhouse · threshold; Gallery · architecture",
+    "Open timber doors under a stone arch frame a table and the garden beyond.",
+    "4:5 portrait; preserve the centered arch and doorway"
+  ],
+  "A04": [
+    "Home · gallery material detail; Gallery · materials and details",
+    "A weathered brass latch on a rough timber gate.",
+    "Square; keep the latch centered"
+  ],
+  "A07": [
+    "Home · stays preview; Stay · dining mobile; Gallery · interiors",
+    "A long timber dining table beside tall windows and open doors.",
+    "4:5 portrait; maintain the window and center the table"
+  ],
+  "A07-L": [
+    "Stay · dining desktop",
+    "A long timber dining table beside tall windows and open doors.",
+    "3:2 landscape companion; centered table and room opening"
+  ],
+  "A08": [
+    "Stay · shared living; Farmhouse · shared spaces; Gallery · interiors",
+    "Linen seating and a timber coffee table in a sunlit room open to a garden.",
+    "4:3 landscape; keep doorway and seating group"
+  ],
+  "A09": [
+    "Stay · bedroom vignette; Gallery · interiors",
+    "A linen-covered bed beside an open timber window and a shaded table lamp.",
+    "4:5 portrait; keep window and bedding in view"
+  ],
+  "A13": [
+    "Stay · outdoors; Gallery · gardens and leisure",
+    "A rectangular pool beside stone paving and dense garden planting.",
+    "4:3 landscape; keep water and shaded plants in frame"
+  ],
+  "A16": [
+    "Home · garden interlude; Gallery · gardens and leisure",
+    "A shaded gravel garden path beside a timber bench and layered planting.",
+    "16:9; center path, with bench as left visual anchor"
+  ],
+  "A19": [
+    "Home · celebrations; Celebrations · private celebrations; Gallery · celebrations",
+    "A long table laid outdoors with white linen and flowers beside the farmhouse.",
+    "4:5 portrait; preserve both the garden setting and the table"
+  ],
+  "A29": [
+    "About · materials; Farmhouse · materials; Gallery · materials and details",
+    "A flat lay of weathered timber, pale stone, woven fabric, brass and green foliage.",
+    "Native square, no crop; caption describes material palette outside the image"
+  ]
+}

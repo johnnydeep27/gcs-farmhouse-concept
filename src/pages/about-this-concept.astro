@@ -1,0 +1,32 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '../layouts/Base.astro';
+import Photo from '../components/Photo.astro';
+import { fullDisclosure, portfolio } from '../data/routes';
+const claims = await getCollection('claims');
+---
+<Base route="about">
+  <section id="independence" class="shell about-intro">
+    <h1>About this concept</h1>
+    <p class="hero-lead">{fullDisclosure}</p>
+    <p>John Curbi created the concept to explore how a photography-led hospitality site can help people navigate a group-stay idea and its planning questions.</p>
+    <a class="text-action" href={portfolio} tabindex="0">Visit John Curbi’s portfolio</a>
+  </section>
+  <section id="imagery" class="section about-material">
+    <div class="shell outdoor-inner">
+      <Photo id="A29" widths={[360, 600, 900, 1120]} linked sizes="(min-width: 54rem) 44vw, calc(100vw - 2rem)" />
+      <div>
+        <h2>Materials for an imagined farmhouse</h2>
+        <p>The moodboard brings together pale stone, weathered timber, woven linen and aged brass. It is an illustrative palette for the Contemporary Heritage direction.</p>
+        <p>The images were generated in ChatGPT for this independent prototype. The exterior, rooms and garden scenes depict a fictional farmhouse.</p>
+      </div>
+    </div>
+  </section>
+  <section id="research" class="shell section research">
+    <h2>Research and historical context</h2>
+    <dl>
+      {claims.map(({ data }) => <><dt>{data.context}</dt><dd><p>{data.text}</p><a href={data.source} tabindex="0">{data.label}</a></dd></>)}
+    </dl>
+    <p>Historical reports provide background. Current operating details, terms and availability have not been verified for this concept.</p>
+  </section>
+</Base>

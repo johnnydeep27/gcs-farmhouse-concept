@@ -1,0 +1,90 @@
+---
+import { getEntry } from 'astro:content';
+import Base from '../layouts/Base.astro';
+import Photo from '../components/Photo.astro';
+import { sitePath } from '../data/routes';
+const geography = await getEntry('claims', 'geography');
+if (!geography) throw new Error('Missing regional source record.');
+---
+<Base route="home">
+  <section class="shell hero home-hero" aria-labelledby="hero-title">
+    <div class="hero-copy">
+      <h1 id="hero-title">A house for getting together.</h1>
+      <p class="hero-lead">A countryside-inspired retreat for families, friends and celebrations.</p>
+      <div class="actions">
+        <a class="action" href={sitePath('stay')} tabindex="0">Explore stays</a>
+        <a class="text-action" href={sitePath('events')} tabindex="0">Explore celebrations</a>
+      </div>
+    </div>
+    <Photo id="A01" desktop="A01-L" widths={[320, 480, 680, 864]} priority class="hero-photo" sizes="(min-width: 84rem) 727px, (min-width: 54rem) 53vw, calc(100vw - 2rem)" />
+  </section>
+
+  <section class="shell section farmhouse home-intro" id="farmhouse">
+    <div class="farmhouse-copy" data-reveal="fade">
+      <h2>The farmhouse, imagined</h2>
+      <p>French countryside architecture informs the stone arch, timber shutters and garden-facing rooms in this fictional farmhouse. An open threshold connects the house to the places where a group might eat, talk or sit outside.</p>
+      <a class="text-action" href={sitePath('farmhouse')} tabindex="0">Explore the farmhouse concept</a>
+    </div>
+    <Photo id="A03" reveal class="threshold" widths={[320, 480, 720]} linked sizes="(min-width: 54rem) 40vw, calc(100vw - 2rem)" />
+  </section>
+
+  <section class="section journeys">
+    <div class="shell">
+      <h2 data-reveal="rise">Stays and celebrations</h2>
+      <div class="journey-pair">
+        <article class="journey">
+          <Photo id="A07" widths={[320, 480, 720]} linked sizes="(min-width: 54rem) 43vw, calc(100vw - 2rem)" />
+          <h3>Staying as a group</h3>
+          <p>Picture breakfast around a shared table and space to sit together indoors. Explore the illustrated rooms and the questions a group should settle before making plans.</p>
+          <a class="text-action" href={sitePath('stay')} tabindex="0">See the stay concept</a>
+        </article>
+        <article class="journey" id="celebrations">
+          <Photo id="A19" linked sizes="(min-width: 54rem) 34vw, calc(100vw - 2rem)" />
+          <h3>Celebrating in the garden</h3>
+          <p>A laid table under trees shows one setting for a gathering. For celebrations or wedding preparation, think through shade, a rain plan and space to get ready.</p>
+          <a class="text-action" href={sitePath('events', 'private-celebrations')} tabindex="0">Explore celebration planning</a>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section id="gallery" class="garden-strip" aria-labelledby="garden-title">
+    <Photo id="A16" reveal widths={[480, 720, 1080, 1440, 1672]} linked sizes="100vw" />
+    <div class="shell garden-caption">
+      <div>
+        <h2 id="garden-title">From the path to the door</h2>
+        <p>Follow the gravel path through the garden, then look closer at the worn timber and brass latch. Select either illustration to open a larger version.</p>
+        <a class="text-action" href={sitePath('gallery')}>Explore the gallery</a>
+      </div>
+      <Photo id="A04" class="latch" widths={[280, 480, 720]} linked sizes="(min-width: 54rem) 416px, calc(100vw - 2rem)" />
+    </div>
+  </section>
+
+  <div class="shell section practical">
+    <section id="visit" class="visit">
+      <p class="location">Silang, Cavite</p>
+      <h2>Before you make plans</h2>
+      <p>{geography.data.text} This provides regional context for the concept. For a real visit, confirm your meeting point, parking and last-mile access directly with the operator.</p>
+      <a class="text-action" href={sitePath('visit')} tabindex="0">Plan your visit</a>
+    </section>
+    <section id="questions" class="questions">
+      <h2>Practical questions</h2>
+      <details><summary tabindex="0">Can I reserve through this site?</summary><p>This concept does not take reservations. The sample inquiry creates a local planning summary.</p></details>
+      <details><summary tabindex="0">How many guests can stay?</summary><p>Guest capacity and bedroom arrangements have not been verified. Confirm both with the operator before making plans.</p></details>
+      <details><summary tabindex="0">Are these images of the resort?</summary><p>The images depict a fictional farmhouse. <a href={sitePath('about', 'imagery')} tabindex="0">Read about the illustrative imagery</a>.</p></details>
+      <a class="text-action" href={sitePath('faq')}>Read all practical questions</a>
+    </section>
+  </div>
+  <section id="inquiry" class="inquiry">
+    <div class="shell inquiry-inner">
+      <div>
+        <h2>Plan a sample inquiry</h2>
+        <p>Choose an occasion, a group type and a planning interest to build a checklist of questions.</p>
+      </div>
+      <div>
+        <p>The summary stays in your browser. This demonstration cannot send a message or reserve a stay.</p>
+        <a class="action" href={sitePath('inquiries')}>Try the sample inquiry</a>
+      </div>
+    </div>
+  </section>
+</Base>
