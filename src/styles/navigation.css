@@ -30,27 +30,29 @@ main :target { scroll-margin-block-start: 1rem; }
   pointer-events: none;
 }
 
-.top-link--floating {
+:root {
   --top-inset: 16px;
+  --top-right: max(var(--top-inset), env(safe-area-inset-right, 0px));
+}
+
+.top-link--floating {
   position: fixed;
-  inset-inline-end: max(var(--top-inset), env(safe-area-inset-right));
-  inset-block-end: max(var(--top-inset), env(safe-area-inset-bottom));
+  inset-inline-end: var(--top-right);
+  inset-block-end: max(var(--top-inset), env(safe-area-inset-bottom, 0px));
   z-index: 2;
+}
+
+/* Keep the floating control clear of footer links without changing placement as they scroll past. */
+:root[data-top-room] .footer-inner {
+  padding-inline-end: max(0px, calc(var(--top-right) + 54px - max(var(--gutter), (100% - 80rem) / 2)));
 }
 
 .footer .top-link--floating:focus-visible { outline-color: var(--terracotta); }
 
 @media (min-width: 48rem) {
-  .top-link--floating { --top-inset: 26px; }
+  :root { --top-inset: 26px; }
 }
 
 @media (prefers-reduced-motion: no-preference) {
   .top-link { transition: background-color var(--motion-standard) var(--motion-ease); }
-  .top-link--floating[aria-hidden="false"]:not(:focus-visible) {
-    animation: utility-in var(--motion-standard) var(--motion-ease);
-  }
-  @keyframes utility-in {
-    from { opacity: .65; transform: translateY(var(--motion-small)); }
-    to { opacity: 1; transform: none; }
-  }
 }

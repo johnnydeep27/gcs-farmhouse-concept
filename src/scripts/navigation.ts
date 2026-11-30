@@ -48,84 +48,93 @@ export function enableAnchorScroll() {
   window.addEventListener('pagehide', finish);
 }
 
-const occupied = 'header, .notice, footer, main :is(h1,h2,h3,p,li,dt,dd,a,button,summary,select,textarea,figcaption)';
-
 export function enableBackToTop() {
   const fallback = document.querySelector<HTMLAnchorElement>('.top-link--inline');
   const floating = document.querySelector<HTMLAnchorElement>('.top-link--floating');
-  const top = document.querySelector<HTMLElement>('#page-top');
-  if (!fallback || !floating || !top || typeof IntersectionObserver !== 'function') return;
+  const top = document.getElementById('page-top');
+  if (!fallback || !floating || !top) return;
 
-  let threshold: IntersectionObserver | undefined;
-  let zone: IntersectionObserver | undefined;
-  let pastTop = false;
-  let checked = false;
-  const overlaps = new Set<Element>();
+  const root = document.documentElement;
+  const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
+  const room = window.matchMedia('(min-width: 370px) and (min-height: 365px)');
+  const viewport = window.visualViewport;
+  const keepInFlow = Boolean(document.querySelector('main .inquiry-content'));
+  const threshold = 480;
+  const duration = 360;
+  let animation = 0;
+  let update = 0;
 
-  function render() {
-    const show = checked && pastTop && overlaps.size === 0;
-    if (!show && document.activeElement === floating) {
-      const height = document.documentElement.clientHeight;
-      const notice = top?.getBoundingClientRect();
-      if (top && notice && notice.top >= 0 && notice.bottom <= height) {
-        top.focus({ preventScroll: true });
-      } else {
-        // Keep focus on the utility until an in-view destination is available or focus leaves it.
-        if (!fallback) return;
-        const box = fallback.getBoundingClientRect();
-        if (box.top < 0 || box.bottom > height) return;
-        fallback.inert = false;
-        fallback.removeAttribute('aria-hidden');
-        fallback.focus({ preventScroll: true });
+  function sync() {
+    update = 0;
+    const fits = !keepInFlow && room.matches && (viewport?.scale ?? 1) < 1.25 &&
+      parseFloat(getComputedStyle(root).fontSize) < 24;
+    root.toggleAttribute('data-top-room', fits);
+    const focused = document.activeElement === floating;
+    if (focused && window.scrollY <= 0 && !animation) top!.focus({ preventScroll: true });
+    const show = (fits && (Boolean(animation) || window.scrollY >= threshold)) ||
+      (focused && window.scrollY > 0);
+    if (floating!.inert === !show) return;
+    floating!.inert = !show;
+    floating!.setAttribute('aria-hidden', String(!show));
+    fallback!.inert = show;
+    fallback!.setAttribute('aria-hidden', String(show));
+  }
+
+  function schedule() {
+    if (!update) update = requestAnimationFrame(sync);
+  }
+
+  function interrupt() {
+    if (!animation) return;
+    cancelAnimationFrame(animation);
+    animation = 0;
+    schedule();
+  }
+
+  function complete() {
+    animation = 0;
+    window.scrollTo({ left: 0, top: 0, behavior: 'instant' });
+    if (location.hash !== '#page-top') history.pushState(history.state, '', '#page-top');
+    top!.focus({ preventScroll: true });
+    schedule();
+  }
+
+  function activate(event: MouseEvent) {
+    if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey ||
+        event.shiftKey || event.altKey) return;
+    event.preventDefault();
+    interrupt();
+
+    const y = window.scrollY;
+    if (reduced.matches || event.detail === 0 || y <= 0) {
+      complete();
+      return;
+    }
+
+    const start = performance.now();
+    function scroll(now: number) {
+      const progress = Math.min(1, (now - start) / duration);
+      if (progress >= 1 || reduced.matches) {
+        complete();
+        return;
       }
+      window.scrollTo({ left: 0, top: y * (1 - progress) ** 3, behavior: 'instant' });
+      animation = requestAnimationFrame(scroll);
     }
-    if (!floating || !fallback) return;
-    floating.inert = !show;
-    floating.setAttribute('aria-hidden', String(!show));
-    fallback.inert = show;
-    fallback.setAttribute('aria-hidden', String(show));
+    animation = requestAnimationFrame(scroll);
+    schedule();
   }
 
-  function observe() {
-    threshold?.disconnect();
-    zone?.disconnect();
-    pastTop = false;
-    checked = false;
-    overlaps.clear();
-    render();
-    if (!top || !floating) return;
-    const root = document.documentElement;
-    const width = root.clientWidth;
-    const height = root.clientHeight;
-    if (width < 370 || height < 365 || parseFloat(getComputedStyle(root).fontSize) >= 24) return;
-
-    try {
-      threshold = new IntersectionObserver(([entry]) => {
-        pastTop = !entry.isIntersecting;
-        render();
-      }, { rootMargin: `${height}px 0px 0px` });
-      const box = floating.getBoundingClientRect();
-      const margins = [box.top, width - box.right, height - box.bottom, box.left]
-        .map((value) => `-${Math.max(0, value - 5)}px`).join(' ');
-      zone = new IntersectionObserver((entries) => {
-        for (const entry of entries) {
-          if (entry.isIntersecting) overlaps.add(entry.target);
-          else overlaps.delete(entry.target);
-        }
-        checked = true;
-        render();
-      }, { rootMargin: margins });
-      threshold.observe(top);
-      document.querySelectorAll(occupied).forEach((element) => zone?.observe(element));
-    } catch {
-      threshold?.disconnect();
-      zone?.disconnect();
-      checked = false;
-      render();
-    }
-  }
-
-  floating.addEventListener('blur', () => window.requestAnimationFrame(render));
-  window.addEventListener('resize', observe);
-  observe();
+  fallback.addEventListener('click', activate);
+  floating.addEventListener('click', activate);
+  floating.addEventListener('blur', schedule);
+  window.addEventListener('scroll', schedule, { passive: true });
+  window.addEventListener('resize', schedule, { passive: true });
+  viewport?.addEventListener('resize', schedule, { passive: true });
+  window.addEventListener('pointerdown', interrupt, { passive: true });
+  window.addEventListener('wheel', interrupt, { passive: true });
+  window.addEventListener('keydown', interrupt);
+  window.addEventListener('popstate', interrupt);
+  window.addEventListener('pagehide', interrupt);
+  sync();
 }

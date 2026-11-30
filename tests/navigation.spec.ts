@@ -71,39 +71,17 @@ test('the floating utility appears below the threshold and returns to the top', 
   await expect(float).toHaveCSS('width', '48px');
   await expect(float).toHaveCSS('height', '48px');
   await expect(page.getByRole('link', { name: 'Back to top' })).toHaveCount(1);
-  // Calibrate whether this browser produces intermediate positions for a native smooth scroll.
-  const calibration = await page.evaluate(async () => {
-    const start = scrollY;
-    const frames: number[] = [];
-    window.scrollTo({ top: 0, behavior: 'smooth' });
-    await new Promise<void>((resolve) => {
-      const deadline = performance.now() + 1000;
-      function sample(now: number) {
-        frames.push(scrollY);
-        if (scrollY === 0 || now >= deadline) resolve();
-        else requestAnimationFrame(sample);
-      }
-      requestAnimationFrame(sample);
-    });
-    const endedAt = scrollY;
-    window.scrollTo({ top: start, behavior: 'instant' });
-    return { start, endedAt, intermediate: frames.some((y) => y > 0 && y < start) };
-  });
-  expect(calibration.start).toBeGreaterThan(0);
-  expect(calibration.endedAt).toBe(0);
-  await expect(float).toBeVisible();
   await page.evaluate(() => {
     document.addEventListener('click', (event) => {
       if (!(event.target instanceof Element) || !event.target.closest('.top-link--floating')) return;
       const root = document.documentElement;
-      root.dataset.testTopMotion = getComputedStyle(root).scrollBehavior;
-      root.dataset.testTopStart = String(scrollY);
       root.dataset.testTopPointer = String(event.isTrusted && event.detail > 0);
-      const deadline = performance.now() + 1000;
+      const start = performance.now();
+      const samples: number[] = [];
       function sample(now: number) {
-        const y = scrollY;
-        if (y > 0 && y < Number(root.dataset.testTopStart)) root.dataset.testTopIntermediate = '';
-        if (y > 0 && now < deadline) requestAnimationFrame(sample);
+        samples.push(scrollY);
+        if (scrollY > 0 && now - start < 1500) requestAnimationFrame(sample);
+        else root.dataset.testTopTrace = JSON.stringify({ samples, duration: now - start });
       }
       requestAnimationFrame(sample);
     });
@@ -111,12 +89,14 @@ test('the floating utility appears below the threshold and returns to the top', 
   await float.click();
   await expect(page).toHaveURL(/#page-top$/);
   await expect(page.locator('html')).toHaveAttribute('data-test-top-pointer', 'true');
-  await expect(page.locator('html')).toHaveAttribute('data-test-top-motion', 'smooth');
-  expect(Number(await page.locator('html').getAttribute('data-test-top-start'))).toBe(calibration.start);
-  await expect.poll(() => page.evaluate(() => scrollY)).toBe(0);
-  if (calibration.intermediate) {
-    await expect(page.locator('html')).toHaveAttribute('data-test-top-intermediate', '');
-  }
+  await expect(page.locator('html')).not.toHaveAttribute('data-anchor-smooth', '');
+  await expect(page.locator('html')).toHaveAttribute('data-test-top-trace', /samples/);
+  const trace = JSON.parse((await page.locator('html').getAttribute('data-test-top-trace'))!) as { samples: number[], duration: number };
+  expect(new Set(trace.samples).size).toBeGreaterThan(2);
+  expect(trace.samples.at(-1)).toBe(0);
+  expect(trace.samples.every((y,index) => index === 0 || y <= trace.samples[index - 1])).toBe(true);
+  expect(trace.duration).toBeGreaterThanOrEqual(300);
+  expect(trace.duration).toBeLessThan(850);
   await expect(float).toBeHidden();
   await expect(page.locator('#page-top')).toBeFocused();
 });
@@ -152,23 +132,52 @@ test('footer, short pages and compact or enlarged layouts keep the utility in fl
   await expect(page.locator('.top-link--floating')).toBeHidden();
 });
 
-test('missing and failing observer leave the in-flow link usable', async ({ page }) => {
-  for (const failure of ['missing', 'throws']) {
-    await page.addInitScript((value) => {
-      Object.defineProperty(window, 'IntersectionObserver', { configurable: true,
-        value: value === 'missing' ? undefined : class { constructor() { throw Error('Unavailable observer'); } } });
-    }, failure);
-    await page.goto('./faq/');
-    const fallback = page.getByRole('link', { name: 'Back to top' });
-    await expect(fallback).toHaveCount(1);
-    await fallback.focus();
-    await page.keyboard.press('Enter');
-    await expect(page.locator('#page-top')).toBeFocused();
-    await expect(page.locator('.top-link--floating')).toBeHidden();
-  }
+test('Back to Top keeps working when IntersectionObserver is unavailable', async ({ page }) => {
+  await page.addInitScript(() => {
+    Object.defineProperty(window, 'IntersectionObserver', { value: undefined });
+  });
+  await page.setViewportSize({ width: 390, height: 780 });
+  await page.goto('./gallery/#interiors');
+  const utility = page.getByRole('link', { name: 'Back to top' });
+  await expect(utility).toHaveCount(1);
+  await expect(utility).toHaveClass(/top-link--floating/);
+  await utility.focus();
+  await page.keyboard.press('Enter');
+  await expect(page.locator('#page-top')).toBeFocused();
+  await expect.poll(() => page.evaluate(() => scrollY)).toBe(0);
 });
 
-test('mobile edges and an occupied inquiry corner use non-obscuring positions', async ({ page }) => {
+test('mobile Back to Top stays fixed across the footer and toolbar-height changes', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 760 });
+  await page.goto('./gallery/');
+  const float = page.locator('.top-link--floating');
+  const fallback = page.locator('.top-link--inline');
+  for (const height of [760, 640, 800, 700]) {
+    await page.setViewportSize({ width: 390, height });
+    for (const offset of [-200, 0, 2000]) {
+      await page.locator('footer').evaluate((footer, offset) => scrollTo(0, scrollY + footer.getBoundingClientRect().top + offset), offset);
+      await expect(float).toBeVisible();
+      await expect(fallback).toHaveAttribute('inert', '');
+      const layout = await float.evaluate((control) => {
+        const box = control.getBoundingClientRect();
+        const lastColumn = document.querySelector('.footer-inner')!;
+        const inset = parseFloat(getComputedStyle(lastColumn).paddingRight);
+        return { right: innerWidth - box.right, bottom: innerHeight - box.bottom,
+          footerContentRight: lastColumn.getBoundingClientRect().right - inset, buttonLeft: box.left };
+      });
+      expect(layout.right).toBeGreaterThanOrEqual(16);
+      expect(layout.bottom).toBeGreaterThanOrEqual(16);
+      expect(layout.buttonLeft - layout.footerContentRight).toBeGreaterThanOrEqual(5);
+    }
+  }
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await float.click();
+  await expect(page.locator('#page-top')).toBeFocused();
+  await expect.poll(() => page.evaluate(() => scrollY)).toBe(0);
+  await expect(float).toBeHidden();
+});
+
+test('the inquiry keeps its Back to Top link in flow and clear of fields', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 480 });
   await page.goto('./inquiries/');
   const float = page.locator('.top-link--floating');
