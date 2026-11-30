@@ -1,0 +1,1 @@
+import{n as e}from"./navigation.X1Jqm6Km.js";e();

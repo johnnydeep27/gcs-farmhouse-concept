@@ -113,7 +113,7 @@ export function enableBackToTop() {
 
     const start = performance.now();
     function scroll(now: number) {
-      const progress = Math.min(1, (now - start) / duration);
+      const progress = Math.max(0, (now - start) / duration);
       if (progress >= 1 || reduced.matches) {
         complete();
         return;

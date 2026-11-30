@@ -71,20 +71,21 @@ test('the floating utility appears below the threshold and returns to the top', 
   await expect(float).toHaveCSS('width', '48px');
   await expect(float).toHaveCSS('height', '48px');
   await expect(page.getByRole('link', { name: 'Back to top' })).toHaveCount(1);
-  await page.evaluate(() => {
+  const startOffset = await page.evaluate(() => {
     document.addEventListener('click', (event) => {
       if (!(event.target instanceof Element) || !event.target.closest('.top-link--floating')) return;
       const root = document.documentElement;
       root.dataset.testTopPointer = String(event.isTrusted && event.detail > 0);
       const start = performance.now();
-      const samples: number[] = [];
+      const samples = [scrollY];
       function sample(now: number) {
         samples.push(scrollY);
-        if (scrollY > 0 && now - start < 1500) requestAnimationFrame(sample);
+        if (location.hash !== '#page-top' && now - start < 1500) requestAnimationFrame(sample);
         else root.dataset.testTopTrace = JSON.stringify({ samples, duration: now - start });
       }
       requestAnimationFrame(sample);
     });
+    return scrollY;
   });
   await float.click();
   await expect(page).toHaveURL(/#page-top$/);
@@ -92,7 +93,9 @@ test('the floating utility appears below the threshold and returns to the top', 
   await expect(page.locator('html')).not.toHaveAttribute('data-anchor-smooth', '');
   await expect(page.locator('html')).toHaveAttribute('data-test-top-trace', /samples/);
   const trace = JSON.parse((await page.locator('html').getAttribute('data-test-top-trace'))!) as { samples: number[], duration: number };
-  expect(new Set(trace.samples).size).toBeGreaterThan(2);
+  expect(startOffset).toBeGreaterThan(480);
+  expect(trace.samples[0]).toBe(startOffset);
+  expect(trace.samples.some((y) => y > 0 && y < startOffset), JSON.stringify(trace)).toBe(true);
   expect(trace.samples.at(-1)).toBe(0);
   expect(trace.samples.every((y,index) => index === 0 || y <= trace.samples[index - 1])).toBe(true);
   expect(trace.duration).toBeGreaterThanOrEqual(300);
